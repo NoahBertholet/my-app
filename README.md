@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# my-app
 
-## Getting Started
+Site personnel de Noah Bertholet (cours LW3L, ECAM) : CV, blog, portfolio et comptes utilisateurs.
+Next.js, Tailwind, PostgreSQL avec Drizzle, Docker.
 
-First, run the development server:
+## Lancer en local
+
+1. Copier `.env.example` en `.env` et remplir les valeurs (dont `SECRET`).
+2. Démarrer la base : `docker compose up -d db adminer`
+3. Créer les tables : `npx drizzle-kit push`
+4. Lancer le site : `npm install` puis `npm run dev` → http://localhost:3000
+
+Adminer (contenu de la base) : http://localhost:8080, système PostgreSQL, serveur `db`, identifiants du `.env`.
+
+Première utilisation : créer un compte sur `/register`, puis aller sur `/cv/edit` et cliquer sur « Importer mon CV de départ ».
+
+## Fonctionnalités
+
+| Page | Contenu |
+|------|---------|
+| `/cv` | CV lu depuis la base ; `/cv/edit` pour le modifier (connecté) |
+| `/blog` | Liste des articles ; création, modification et suppression (connecté) |
+| `/portfolio` | Projets ; ajout et suppression (connecté) |
+| `/register`, `/login` | Inscription et connexion (mots de passe hashés avec bcrypt, cookie de session signé) |
+
+## Déploiement (VM)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/NoahBertholet/my-app.git
+cd my-app
+cp .env.example .env   # puis modifier les valeurs
+sh deploy.sh           # git pull + docker compose up --build -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Apache sert de reverse proxy du port 80 vers 3000 (voir le cours *Server-Side Rendering*).

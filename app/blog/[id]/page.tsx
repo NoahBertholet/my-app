@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPost } from '@/lib/blog'
+import { getCurrentUser } from '@/lib/session'
 
 type BlogPostPageProps = {
   params: Promise<{ id: string }>
@@ -10,6 +11,7 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
   const id = Number((await props.params).id)
   const post = await getPost(id)
   if (!post) notFound()
+  const user = await getCurrentUser()
 
   return (
     <article>
@@ -21,12 +23,14 @@ export default async function BlogPostPage(props: BlogPostPageProps) {
         Publié le {post.createdAt.toLocaleDateString('fr-BE')}
       </p>
       <div className="mt-6 whitespace-pre-line">{post.content}</div>
-      <Link
-        href={`/blog/edit/${post.id}`}
-        className="mt-8 inline-block rounded border border-slate-300 px-4 py-2 font-medium hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
-      >
-        Modifier l’article
-      </Link>
+      {user && (
+        <Link
+          href={`/blog/edit/${post.id}`}
+          className="mt-8 inline-block rounded border border-slate-300 px-4 py-2 font-medium hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
+        >
+          Modifier l’article
+        </Link>
+      )}
     </article>
   )
 }

@@ -1,21 +1,12 @@
 'use server'
 
+import { desc, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-
-// Pour l'instant, les articles sont stockés en mémoire (ils disparaissent
-// au redémarrage du serveur). Au cours "Database", on remplacera ce tableau
-// par des requêtes Drizzle vers PostgreSQL.
-type Post = {
-  id: number
-  title: string
-  content: string
-  createdAt: Date
-}
-
-const posts: Post[] = []
-let nextId = 1
+import { db } from '@/db/Index'
+import { postsTable } from '@/db/schema'
+import { requireUser } from '@/lib/session'
 
 // Toujours valider les données qui viennent d'un formulaire
 function readPostForm(form: FormData) {
@@ -31,33 +22,40 @@ export async function getPosts() {
   // Les données changent à chaque requête : on empêche Next.js
   // de les figer au moment du build (cacheComponents est activé)
   await connection()
-  return [...posts].reverse() // les plus récents d'abord
+  return await db.select().from(postsTable).orderBy(desc(postsTable.createdAt))
 }
 
 export async function getPost(id: number) {
   await connection()
-  return posts.find((post) => post.id === id) ?? null
+  if (!Number.isInteger(id)) return null
+  const posts = await db.select().from(postsTable).where(eq(postsTable.id, id))
+  return posts[0] ?? null
 }
 
 export async function createPost(form: FormData) {
-  const post = { id: nextId++, ...readPostForm(form), createdAt: new Date() }
-  posts.push(post)
+  await requireUser()
+  const [post] = await db
+    .insert(postsTable)
+    .values(readPostForm(form))
+    .returning({ id: postsTable.id })
   revalidatePath('/blog')
   redirect(`/blog/${post.id}`)
 }
 
 export async function editPost(form: FormData) {
+  await requireUser()
   const id = Number(form.get('id'))
-  const post = posts.find((p) => p.id === id)
-  if (!post) throw new Error('Article introuvable.')
-  Object.assign(post, readPostForm(form))
+  await db
+    .update(postsTable)
+    .set(readPostForm(form))
+    .where(eq(postsTable.id, id))
   revalidatePath('/blog')
   redirect(`/blog/${id}`)
 }
 
 export async function deletePost(id: number) {
-  const index = posts.findIndex((post) => post.id === id)
-  if (index !== -1) posts.splice(index, 1)
+  await requireUser()
+  await db.delete(postsTable).where(eq(postsTable.id, id))
   revalidatePath('/blog')
   redirect('/blog')
 }

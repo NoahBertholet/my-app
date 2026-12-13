@@ -2,13 +2,16 @@ import { notFound } from 'next/navigation'
 import Button from '@/components/Button'
 import Field from '@/components/Field'
 import TextArea from '@/components/TextArea'
+import LoginRequired from '@/components/LoginRequired'
 import { editPost, getPost } from '@/lib/blog'
+import { getCurrentUser } from '@/lib/session'
 
 type EditPostPageProps = {
   params: Promise<{ id: string }>
 }
 
 export default async function EditPostPage(props: EditPostPageProps) {
+  if (!(await getCurrentUser())) return <LoginRequired />
   const id = Number((await props.params).id)
   const post = await getPost(id)
   if (!post) notFound()

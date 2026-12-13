@@ -1,3 +1,4 @@
+import 'dotenv/config' // charge .env quand on lance drizzle-kit en local
 import { defineConfig } from 'drizzle-kit'
 
 export default defineConfig({

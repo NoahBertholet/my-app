@@ -1,9 +1,12 @@
 import Button from '@/components/Button'
 import Field from '@/components/Field'
 import TextArea from '@/components/TextArea'
+import LoginRequired from '@/components/LoginRequired'
 import { createPost } from '@/lib/blog'
+import { getCurrentUser } from '@/lib/session'
 
-export default function NewPostPage() {
+export default async function NewPostPage() {
+  if (!(await getCurrentUser())) return <LoginRequired />
   return (
     <>
       <h1 className="text-3xl font-bold">Nouvel article</h1>
