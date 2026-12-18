@@ -4,7 +4,7 @@ import { compare, hash } from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { db } from '@/db/Index'
+import { db } from '@/db/index'
 import { usersTable } from '@/db/schema'
 import { SESSION_COOKIE, sign } from '@/lib/session'
 

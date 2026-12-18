@@ -4,7 +4,7 @@ import { desc, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
-import { db } from '@/db/Index'
+import { db } from '@/db/index'
 import { projectsTable } from '@/db/schema'
 import { requireUser } from '@/lib/session'
 

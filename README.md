@@ -16,11 +16,11 @@ Première utilisation : créer un compte sur `/register`, puis aller sur `/cv/ed
 
 ## Fonctionnalités
 
-| Page | Contenu |
-|------|---------|
-| `/cv` | CV lu depuis la base ; `/cv/edit` pour le modifier (connecté) |
-| `/blog` | Liste des articles ; création, modification et suppression (connecté) |
-| `/portfolio` | Projets ; ajout et suppression (connecté) |
+| Page                  | Contenu                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `/cv`                 | CV lu depuis la base ; `/cv/edit` pour le modifier (connecté)                        |
+| `/blog`               | Liste des articles ; création, modification et suppression (connecté)                |
+| `/portfolio`          | Projets ; ajout et suppression (connecté)                                            |
 | `/register`, `/login` | Inscription et connexion (mots de passe hashés avec bcrypt, cookie de session signé) |
 
 ## Déploiement (VM)
@@ -32,4 +32,4 @@ cp .env.example .env   # puis modifier les valeurs
 sh deploy.sh           # git pull + docker compose up --build -d
 ```
 
-Apache sert de reverse proxy du port 80 vers 3000 (voir le cours *Server-Side Rendering*).
+Apache sert de reverse proxy du port 80 vers 3000 (voir le cours _Server-Side Rendering_).
